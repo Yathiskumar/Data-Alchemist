@@ -31,19 +31,55 @@ export default function FileUploader({ onDataParsed }: Props) {
   };
 
   return (
-    <div className="flex gap-4">
-      <label>
-        Clients:
-        <input type="file" accept=".csv,.xlsx" onChange={(e) => handleFile(e, 'clients')} />
-      </label>
-      <label>
-        Workers:
-        <input type="file" accept=".csv,.xlsx" onChange={(e) => handleFile(e, 'workers')} />
-      </label>
-      <label>
-        Tasks:
-        <input type="file" accept=".csv,.xlsx" onChange={(e) => handleFile(e, 'tasks')} />
-      </label>
-    </div>
-  );
+  <div className="flex gap-8">
+    {/* Clients Upload */}
+    <label className="flex items-center gap-2 text-gray-200">
+      Clients:
+      <input
+        type="file"
+        accept=".csv,.xlsx"
+        onChange={(e) => handleFile(e, "clients")}
+        className="file:mr-4 file:py-2 file:px-4
+                  file:rounded-md file:border-0
+                  file:text-sm file:font-semibold
+                  file:bg-blue-600 file:text-white
+                  hover:file:bg-blue-700
+                  cursor-pointer"
+      />
+    </label>
+
+    {/* Workers Upload */}
+    <label className="flex items-center gap-2 text-gray-200">
+      Workers:
+      <input
+        type="file"
+        accept=".csv,.xlsx"
+        onChange={(e) => handleFile(e, "workers")}
+        className="file:mr-4 file:py-2 file:px-4
+                  file:rounded-md file:border-0
+                  file:text-sm file:font-semibold
+                  file:bg-green-600 file:text-white
+                  hover:file:bg-green-700
+                  cursor-pointer"
+      />
+    </label>
+
+    {/* Tasks Upload */}
+    <label className="flex items-center gap-2 text-gray-200">
+      Tasks:
+      <input
+        type="file"
+        accept=".csv,.xlsx"
+        onChange={(e) => handleFile(e, "tasks")}
+        className="file:mr-4 file:py-2 file:px-4
+                  file:rounded-md file:border-0
+                  file:text-sm file:font-semibold
+                  file:bg-purple-600 file:text-white
+                  hover:file:bg-purple-700
+                  cursor-pointer"
+      />
+    </label>
+  </div>
+);
+
 }
