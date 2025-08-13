@@ -3,7 +3,6 @@ import { ModuleRegistry, AllCommunityModule, ColDef, CellStyle } from 'ag-grid-c
 import { ValidationError } from '../lib/validateData';
 import { useState } from 'react';
 
-import 'ag-grid-community/styles/ag-grid.css';
 import 'ag-grid-community/styles/ag-theme-alpine.css';
 
 ModuleRegistry.registerModules([AllCommunityModule]);

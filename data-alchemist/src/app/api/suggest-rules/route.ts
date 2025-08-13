@@ -35,7 +35,6 @@ Tasks: ${JSON.stringify(tasks.slice(0, 3))}
     let aiText = completion.choices[0]?.message?.content || "{}";
     let rules;
 
-    // Parse JSON safely
     try {
       rules = JSON.parse(aiText);
     } catch {
@@ -43,7 +42,6 @@ Tasks: ${JSON.stringify(tasks.slice(0, 3))}
       rules = match ? JSON.parse(match[0]) : {};
     }
 
-    // Fill defaults if AI missed something
     rules = {
       allocationStrategy: rules.allocationStrategy || "priority-based",
       clientPriorityWeight: rules.clientPriorityWeight ?? 0.6,

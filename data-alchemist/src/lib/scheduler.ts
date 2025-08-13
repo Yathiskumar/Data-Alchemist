@@ -3,13 +3,11 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
   let workerPhaseLoad: Record<string, Record<number, number>> = {};
   let taskPhaseCount: Record<string, Record<number, number>> = {};
 
-  // Sort clients by priority (lower number = higher priority)
   const sortedClients = [...clients].sort(
     (a, b) => a.PriorityLevel - b.PriorityLevel
   );
 
   for (const client of sortedClients) {
-    // Split & clean requested tasks
     const requestedTasks = (client.RequestedTaskIDs || "")
       .split(",")
       .map((t: string) => t.trim())
@@ -17,9 +15,8 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
 
     for (const taskId of requestedTasks) {
       const task = tasks.find((t) => t.TaskID === taskId);
-      if (!task) continue; // Skip invalid TaskID
+      if (!task) continue; 
 
-      // Find workers with all required skills
       const taskSkills = (task.RequiredSkills || "")
         .split(",")
         .map((s: string) => s.trim());
@@ -33,9 +30,7 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
 
       let assigned = false;
 
-      // Try each worker until one can take the task
       for (const worker of matchingWorkers) {
-        // Parse available slots
         let availablePhases: number[] = [];
         try {
           availablePhases = JSON.parse(worker.AvailableSlots);
@@ -48,7 +43,6 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
           }
         }
 
-        // Parse preferred phases
         let preferredPhases: number[] = [];
         if (Array.isArray(task.PreferredPhases)) {
           preferredPhases = task.PreferredPhases;
@@ -65,20 +59,17 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
           }
         }
 
-        // Valid phases = intersection of available slots & preferred phases
         const validPhases = preferredPhases.length
           ? availablePhases.filter((p) => preferredPhases.includes(p))
           : availablePhases;
 
         for (const phase of validPhases) {
-          // Check worker load
           if (
             (workerPhaseLoad[worker.WorkerID]?.[phase] || 0) >=
             Number(worker.MaxLoadPerPhase || 1)
           )
             continue;
 
-          // Check task concurrency
           if (
             (taskPhaseCount[task.TaskID]?.[phase] || 0) >=
             Number(task.MaxConcurrent || 1)
@@ -100,7 +91,6 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
             EndPhase: endPhase,
           });
 
-          // Update load tracking for all phases in task duration
           for (let p = startPhase; p <= endPhase; p++) {
             workerPhaseLoad[worker.WorkerID] =
               workerPhaseLoad[worker.WorkerID] || {};
@@ -113,10 +103,10 @@ export function generateSchedule(clients: any[], workers: any[], tasks: any[]) {
           }
 
           assigned = true;
-          break; // Stop after assigning
+          break; 
         }
 
-        if (assigned) break; // Stop trying workers for this task
+        if (assigned) break; 
       }
     }
   }

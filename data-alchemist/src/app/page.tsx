@@ -37,8 +37,6 @@ export default function Home() {
   const [aiRules, setAiRules] = useState<any | null>(null);
   const [showAiModal, setShowAiModal] = useState(false);
 
-
-  // Rules state
   const [allocationStrategy, setAllocationStrategy] = useState("priority-based");
   const [clientPriorityWeight, setClientPriorityWeight] = useState(0.6);
   const [workerLoadBalanceWeight, setWorkerLoadBalanceWeight] = useState(0.4);
@@ -48,7 +46,6 @@ export default function Home() {
     "These are default placeholder rules. Replace with actual rule settings."
   );
 
-  /* ---------- parsing handler ---------- */
   const handleParsedData = (type: string, data: any[]) => {
     if (type === "clients") {
       const errors = validateClients(data);
@@ -67,36 +64,6 @@ export default function Home() {
     }
   };
 
-  const handleAISuggestRules = async () => {
-  try {
-    const res = await fetch("/api/suggest-rules", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clients, workers, tasks }),
-    });
-
-    if (!res.ok) throw new Error(`Error: ${res.statusText}`);
-
-    const data = await res.json();
-    console.log("AI Suggested Rules:", data.rules);
-
-    // Update rules state in UI
-    setAllocationStrategy(data.rules.allocationStrategy || allocationStrategy);
-    setClientPriorityWeight(data.rules.clientPriorityWeight || clientPriorityWeight);
-    setWorkerLoadBalanceWeight(data.rules.workerLoadBalanceWeight || workerLoadBalanceWeight);
-    setMaxTasksPerWorker(data.rules.maxTasksPerWorker || maxTasksPerWorker);
-    setPhases(data.rules.phases || phases);
-    setNotes(data.rules.notes || notes);
-
-  } catch (err) {
-    console.error("Error fetching AI rules:", err);
-    alert("Failed to get AI suggestions. Try again later.");
-  }
-};
-
-
-
-  /* ---------- helper: determine dataset from error ---------- */
   function datasetForError(err: ValidationError | null) {
     if (!err) return null;
     if (clientErrors.includes(err)) {
@@ -132,7 +99,6 @@ export default function Home() {
     return null;
   }
 
-  /* ---------- type-safe cell write helper ---------- */
   function normalizeValueForColumn(column: string, value: any) {
     const numCols = new Set([
       "PriorityLevel",
@@ -147,7 +113,6 @@ export default function Home() {
     return value;
   }
 
-  /* ---------- when user edits a cell directly in grid ---------- */
   const handleCellValueChanged = (
     datasetKey: "clients" | "workers" | "tasks",
     rowIndex: number,
@@ -192,7 +157,6 @@ export default function Home() {
     }
   };
 
-  /* ---------- suggestions generator ---------- */
   function getSuggestionForError(err: ValidationError | null) {
     if (!err) return "";
     const r = err.rowIndex;
@@ -219,7 +183,6 @@ export default function Home() {
     }
   }
 
-  /* ---------- apply suggestion to single cell ---------- */
   const applySuggestionToCell = (err: ValidationError | null) => {
     if (!err) return;
     const ds = datasetForError(err);
@@ -243,35 +206,6 @@ export default function Home() {
     setSelectedError(null);
   };
 
-  /* ---------- apply suggestion to all similar errors ---------- */
-  const applySuggestionToAllSimilar = (err: ValidationError | null) => {
-    if (!err) return;
-    const ds = datasetForError(err);
-    if (!ds) return;
-
-    const suggestion = getSuggestionForError(err);
-    if (suggestion === "") {
-      alert("No automatic suggestion available for this error type.");
-      return;
-    }
-
-    const newData = [...ds.data];
-    ds.errors.forEach((e) => {
-      if (e.type === err.type && e.column === err.column) {
-        newData[e.rowIndex] = { ...newData[e.rowIndex] };
-        newData[e.rowIndex][e.column!] = normalizeValueForColumn(
-          e.column || "",
-          suggestion
-        );
-      }
-    });
-
-    ds.setData(newData);
-    ds.setErrors(ds.validate(newData));
-    setSelectedError(null);
-  };
-
-  /* ---------- generate schedule ---------- */
   const handleGenerateSchedule = () => {
     if (!clients.length || !workers.length || !tasks.length) {
       alert("Please upload all 3 CSV files before generating schedule.");
@@ -285,7 +219,6 @@ export default function Home() {
     setSchedule(result);
   };
 
-  /* ---------- download ---------- */
   const handleDownloadRules = () => {
     const rules = {
       allocationStrategy,
@@ -310,11 +243,11 @@ export default function Home() {
   };
   const handleAISuggestRule = async () => {
   if (!clients.length || !workers.length || !tasks.length) {
-    alert("⚠ Please upload all 3 CSV files before asking AI to suggest rules.");
+    alert(" Please upload all 3 CSV files before asking AI to suggest rules.");
     return;
   }
   if (clientErrors.length || workerErrors.length || taskErrors.length) {
-    alert("⚠ Please fix all data validation errors before asking AI for suggestions.");
+    alert(" Please fix all data validation errors before asking AI for suggestions.");
     return;
   }
 
@@ -334,19 +267,16 @@ export default function Home() {
     const data = await res.json();
 
     if (data.error) {
-      alert(`❌ AI request failed: ${data.error}`);
+      alert(` AI request failed: ${data.error}`);
     } else {
       setAiRules(data.rules);
       setShowAiModal(true);
     }
   } catch (err) {
     console.error("AI request failed", err);
-    alert("❌ AI request failed. Check console for details.");
+    alert(" AI request failed. Check console for details.");
   }
 };
-
-
-
 
 
   const handleDownloadCSV = () => {
@@ -366,12 +296,10 @@ export default function Home() {
     document.body.removeChild(link);
   };
 
-  /* ---------- UI render ---------- */
   return (
     <div className="p-6 space-y-8">
       <FileUploader onDataParsed={handleParsedData} />
 
-      {/* RULES CONFIGURATION */}
       <div className="bg-gray-100 p-4 rounded shadow">
         <h2 className="text-black font-bold mb-4">⚙ Rules Configuration</h2>
         <div className="text-black grid grid-cols-2 gap-4">
@@ -452,9 +380,6 @@ export default function Home() {
       </button>
     </div>
 
-
-      {/* DATA GRIDS */}
-      {/* Clients */}
       <div>
         <h2 className="text-lg font-bold">Clients</h2>
         <DataGridTable
@@ -465,7 +390,6 @@ export default function Home() {
         />
       </div>
 
-      {/* Workers */}
       <div>
         <h2 className="text-lg font-bold">Workers</h2>
         <DataGridTable
@@ -476,7 +400,6 @@ export default function Home() {
         />
       </div>
 
-      {/* Tasks */}
       <div>
         <h2 className="text-lg font-bold">Tasks</h2>
         <DataGridTable
@@ -487,7 +410,6 @@ export default function Home() {
         />
       </div>
 
-      {/* BUTTONS */}
       <div className="mt-6 flex gap-4">
         <button onClick={handleGenerateSchedule} className="bg-blue-600 text-white px-4 py-2 rounded">
           Generate Schedule
@@ -498,7 +420,6 @@ export default function Home() {
         
       </div>
 
-      {/* SCHEDULE */}
       {schedule.length > 0 && (
         <div>
           <h2 className="text-lg font-bold mt-6">Generated Schedule</h2>
@@ -506,7 +427,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* ERROR POPUP */}
       {selectedError && (
         <div className="fixed bottom-4 right-4 bg-white border border-gray-300 shadow-lg p-4 rounded max-w-xs z-50">
           <div className="font-bold">Error in Row {selectedError.rowIndex + 1}</div>
@@ -529,7 +449,7 @@ export default function Home() {
 {schedule.length > 0 && (
   <div className="mt-8">
     <h2 className="text-blue font-bold mb-9">📊 Schedule Bar Chart</h2>
-    <ResponsiveContainer width="100%" height={400}>
+    <ResponsiveContainer width="100%" height={1000}>
       <BarChart
         layout="vertical"
         data={schedule.map((row) => ({

@@ -32,7 +32,6 @@ export default function FileUploader({ onDataParsed }: Props) {
 
   return (
   <div className="flex gap-8">
-    {/* Clients Upload */}
     <label className="flex items-center gap-2 text-gray-200">
       Clients:
       <input
@@ -48,7 +47,6 @@ export default function FileUploader({ onDataParsed }: Props) {
       />
     </label>
 
-    {/* Workers Upload */}
     <label className="flex items-center gap-2 text-gray-200">
       Workers:
       <input
@@ -64,7 +62,6 @@ export default function FileUploader({ onDataParsed }: Props) {
       />
     </label>
 
-    {/* Tasks Upload */}
     <label className="flex items-center gap-2 text-gray-200">
       Tasks:
       <input

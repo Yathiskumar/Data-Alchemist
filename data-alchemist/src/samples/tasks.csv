@@ -23,7 +23,7 @@ T21,Data Visualization,Analytics,2,"ui/ux,data",1 - 3,3
 T22,Experiment Setup,ML,3,"ml,data","[2,3,4]",1
 T23,Regression Testing,QA,2,testing,3 - 5,2
 T24,Load Balancing,DevOps,4,devops,"[1,2]",1
-T25,UX Research,Design,3,"ui/ux,analysis","[3,4]",2
+T25,UX Research,Design,3,"ui/ux,analysis","[3,4]",
 T26,Prototype Assembly,Design,2,design,1 - 2,3
 T27,Deployment,DevOps,1,devops,[1],2
 T28,Backup Configuration,DevOps,2,devops,"[2,3]",1
@@ -32,7 +32,7 @@ T30,Model Evaluation,ML,3,ml,1 - 2,1
 T31,Logging Setup,Infrastructure,1,devops,[2],2
 T32,Sanity Check,QA,1,testing,[1],3
 T33,Integration Testing,QA,3,"testing,coding",2 - 4,2
-T34,Stress Testing,QA,4,testing,3 - 5,1
+,Stress Testing,QA,4,testing,3 - 5,1
 T35,Penetration Testing,Security,3,"testing,devops","[1,2]",1
 T36,Content Writing,Writing,2,reporting,[2 - 4],2
 T37,Graphic Design,Design,2,design,[3],2
